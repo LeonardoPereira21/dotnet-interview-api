@@ -1,4 +1,5 @@
 ﻿using DotnetInterviewApi.Api.Models;
+using DotnetInterviewApi.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DotnetInterviewApi.Api.Controllers;
@@ -7,34 +8,25 @@ namespace DotnetInterviewApi.Api.Controllers;
 [Route("api/tasks")]
 public class TasksController : ControllerBase
 {
-    private static readonly List<TaskItem> Tasks =
-    [
-        new TaskItem
-        {
-            Id = 1,
-            Title = "Estudar C#",
-            Description = "Revisar classes, tipos e nullable reference types",
-            IsCompleted = false
-        },
-        new TaskItem
-        {
-            Id = 2,
-            Title = "Criar API .NET",
-            Description = "Criar primeiro endpoint usando ASP.NET Core",
-            IsCompleted = true
-        }
-    ];
+    private readonly ITaskService _taskService;
+
+    public TasksController(ITaskService taskService)
+    {
+        _taskService = taskService;
+    }
 
     [HttpGet]
     public ActionResult<List<TaskItem>> GetAll()
     {
-        return Ok(Tasks);
+        var tasks = _taskService.GetAll();
+
+        return Ok(tasks);
     }
 
     [HttpGet("{id}")]
     public ActionResult<TaskItem> GetById(int id)
     {
-        var task = Tasks.FirstOrDefault(task => task.Id == id);
+        var task = _taskService.GetById(id);
 
         if (task is null)
         {
@@ -47,27 +39,20 @@ public class TasksController : ControllerBase
     [HttpPost]
     public ActionResult<TaskItem> Create(TaskItem task)
     {
-        task.Id = Tasks.Max(task => task.Id) + 1;
-        task.CreatedAt = DateTime.Now;
+        var createdTask = _taskService.Create(task);
 
-        Tasks.Add(task);
-
-        return CreatedAtAction(nameof(GetById), new { id = task.Id }, task);
+        return CreatedAtAction(nameof(GetById), new { id = createdTask.Id }, createdTask);
     }
 
     [HttpPut("{id}")]
     public IActionResult Update(int id, TaskItem updatedTask)
     {
-        var task = Tasks.FirstOrDefault(task => task.Id == id);
+        var wasUpdated = _taskService.Update(id, updatedTask);
 
-        if (task is null)
+        if (!wasUpdated)
         {
             return NotFound();
         }
-
-        task.Title = updatedTask.Title;
-        task.Description = updatedTask.Description;
-        task.IsCompleted = updatedTask.IsCompleted;
 
         return NoContent();
     }
@@ -75,14 +60,12 @@ public class TasksController : ControllerBase
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)
     {
-        var task = Tasks.FirstOrDefault(task => task.Id == id);
+        var wasDeleted = _taskService.Delete(id);
 
-        if (task is null)
+        if (!wasDeleted)
         {
             return NotFound();
         }
-
-        Tasks.Remove(task);
 
         return NoContent();
     }
