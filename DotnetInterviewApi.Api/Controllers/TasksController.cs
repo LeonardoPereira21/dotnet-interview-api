@@ -1,4 +1,5 @@
-﻿using DotnetInterviewApi.Api.Models;
+﻿using DotnetInterviewApi.Api.Dtos;
+using DotnetInterviewApi.Api.Models;
 using DotnetInterviewApi.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,17 +38,17 @@ public class TasksController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<TaskItem> Create(TaskItem task)
+    public ActionResult<TaskItem> Create(CreateTaskDto taskDto)
     {
-        var createdTask = _taskService.Create(task);
+        var createdTask = _taskService.Create(taskDto);
 
         return CreatedAtAction(nameof(GetById), new { id = createdTask.Id }, createdTask);
     }
 
     [HttpPut("{id}")]
-    public IActionResult Update(int id, TaskItem updatedTask)
+    public IActionResult Update(int id, UpdateTaskDto updatedTaskDto)
     {
-        var wasUpdated = _taskService.Update(id, updatedTask);
+        var wasUpdated = _taskService.Update(id, updatedTaskDto);
 
         if (!wasUpdated)
         {

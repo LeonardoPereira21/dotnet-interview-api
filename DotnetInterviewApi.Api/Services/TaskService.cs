@@ -1,74 +1,54 @@
-﻿using DotnetInterviewApi.Api.Models;
+﻿using DotnetInterviewApi.Api.Dtos;
+using DotnetInterviewApi.Api.Models;
+using DotnetInterviewApi.Api.Repositories;
 
 namespace DotnetInterviewApi.Api.Services;
 
 public class TaskService : ITaskService
 {
-    private static readonly List<TaskItem> Tasks =
-    [
-        new TaskItem
-        {
-            Id = 1,
-            Title = "Estudar C#",
-            Description = "Revisar classes, tipos e nullable reference types",
-            IsCompleted = false
-        },
-        new TaskItem
-        {
-            Id = 2,
-            Title = "Criar API .NET",
-            Description = "Criar primeiro endpoint usando ASP.NET Core",
-            IsCompleted = true
-        }
-    ];
+    private readonly ITaskRepository _taskRepository;
+
+    public TaskService(ITaskRepository taskRepository)
+    {
+        _taskRepository = taskRepository;
+    }
 
     public List<TaskItem> GetAll()
     {
-        return Tasks;
+        return _taskRepository.GetAll();
     }
 
     public TaskItem? GetById(int id)
     {
-        return Tasks.FirstOrDefault(task => task.Id == id);
+        return _taskRepository.GetById(id);
     }
 
-    public TaskItem Create(TaskItem task)
+    public TaskItem Create(CreateTaskDto taskDto)
     {
-        task.Id = Tasks.Max(task => task.Id) + 1;
-        task.CreatedAt = DateTime.Now;
-
-        Tasks.Add(task);
-
-        return task;
-    }
-
-    public bool Update(int id, TaskItem updatedTask)
-    {
-        var task = GetById(id);
-
-        if (task is null)
+        var task = new TaskItem
         {
-            return false;
-        }
+            Title = taskDto.Title,
+            Description = taskDto.Description,
+            IsCompleted = taskDto.IsCompleted
+        };
 
-        task.Title = updatedTask.Title;
-        task.Description = updatedTask.Description;
-        task.IsCompleted = updatedTask.IsCompleted;
+        return _taskRepository.Create(task);
+    }
 
-        return true;
+    public bool Update(int id, UpdateTaskDto updatedTaskDto)
+    {
+        var task = new TaskItem
+        {
+            Title = updatedTaskDto.Title,
+            Description = updatedTaskDto.Description,
+            IsCompleted = updatedTaskDto.IsCompleted
+        };
+
+        return _taskRepository.Update(id, task);
     }
 
     public bool Delete(int id)
     {
-        var task = GetById(id);
-
-        if (task is null)
-        {
-            return false;
-        }
-
-        Tasks.Remove(task);
-
-        return true;
+        return _taskRepository.Delete(id);
     }
 }

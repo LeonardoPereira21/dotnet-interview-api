@@ -1,4 +1,5 @@
-﻿using DotnetInterviewApi.Api.Models;
+﻿using DotnetInterviewApi.Api.Dtos;
+using DotnetInterviewApi.Api.Models;
 
 namespace DotnetInterviewApi.Api.Services;
 
@@ -8,9 +9,9 @@ public interface ITaskService
 
     TaskItem? GetById(int id);
 
-    TaskItem Create(TaskItem task);
+    TaskItem Create(CreateTaskDto taskDto);
 
-    bool Update(int id, TaskItem updatedTask);
+    bool Update(int id, UpdateTaskDto updatedTaskDto);
 
     bool Delete(int id);
 }
