@@ -54,4 +54,36 @@ public class TasksController : ControllerBase
 
         return CreatedAtAction(nameof(GetById), new { id = task.Id }, task);
     }
+
+    [HttpPut("{id}")]
+    public IActionResult Update(int id, TaskItem updatedTask)
+    {
+        var task = Tasks.FirstOrDefault(task => task.Id == id);
+
+        if (task is null)
+        {
+            return NotFound();
+        }
+
+        task.Title = updatedTask.Title;
+        task.Description = updatedTask.Description;
+        task.IsCompleted = updatedTask.IsCompleted;
+
+        return NoContent();
+    }
+
+    [HttpDelete("{id}")]
+    public IActionResult Delete(int id)
+    {
+        var task = Tasks.FirstOrDefault(task => task.Id == id);
+
+        if (task is null)
+        {
+            return NotFound();
+        }
+
+        Tasks.Remove(task);
+
+        return NoContent();
+    }
 }
