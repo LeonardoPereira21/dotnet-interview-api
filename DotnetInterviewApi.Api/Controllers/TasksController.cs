@@ -43,4 +43,15 @@ public class TasksController : ControllerBase
 
         return Ok(task);
     }
+
+    [HttpPost]
+    public ActionResult<TaskItem> Create(TaskItem task)
+    {
+        task.Id = Tasks.Max(task => task.Id) + 1;
+        task.CreatedAt = DateTime.Now;
+
+        Tasks.Add(task);
+
+        return CreatedAtAction(nameof(GetById), new { id = task.Id }, task);
+    }
 }
