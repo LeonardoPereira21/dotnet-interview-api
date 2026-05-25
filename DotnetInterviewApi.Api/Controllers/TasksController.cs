@@ -1,0 +1,46 @@
+﻿using DotnetInterviewApi.Api.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DotnetInterviewApi.Api.Controllers;
+
+[ApiController]
+[Route("api/tasks")]
+public class TasksController : ControllerBase
+{
+    private static readonly List<TaskItem> Tasks =
+    [
+        new TaskItem
+        {
+            Id = 1,
+            Title = "Estudar C#",
+            Description = "Revisar classes, tipos e nullable reference types",
+            IsCompleted = false
+        },
+        new TaskItem
+        {
+            Id = 2,
+            Title = "Criar API .NET",
+            Description = "Criar primeiro endpoint usando ASP.NET Core",
+            IsCompleted = true
+        }
+    ];
+
+    [HttpGet]
+    public ActionResult<List<TaskItem>> GetAll()
+    {
+        return Ok(Tasks);
+    }
+
+    [HttpGet("{id}")]
+    public ActionResult<TaskItem> GetById(int id)
+    {
+        var task = Tasks.FirstOrDefault(task => task.Id == id);
+
+        if (task is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(task);
+    }
+}
